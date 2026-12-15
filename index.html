@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PD Arena</title>
+<meta name="claude:search" content="Site de învățare pentru programarea dinamică: cinci lecții interactive (Fibonacci, algoritmul lui Kadane, rucsacul 0–1, drumul de cost minim într-o matrice, cel mai lung subșir comun) în care tabelul se completează celulă cu celulă, plus două jocuri de antrenament și un profil cu XP și niveluri. Arată ca o sală de jocuri arcade în tonuri de espresso, cu tabele colorate și cod C++. Seamănă cu un curs interactiv sau un vizualizator de algoritmi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Unbounded:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#120e0b;--bg-2:#18130f;--panel:#201913;--panel-2:#2a2119;--line:#3a2e24;--line-2:#4d3d2f;--text:#f3e8da;--muted:#b09d8a;--dim:#806f60;--accent:#ffb13d;--accent-ink:#1d1307;--steam:#6cd0db;--ok:#7ed492;--bad:#ff7070;--warn:#f3c24f;--legend:#c792ff;--font-display:"Unbounded","Arial Black",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;--r:10px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,177,61,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,177,61,.035) 1px,transparent 1px);background-size:28px 28px}
+#app{position:relative;z-index:1}
+a{color:var(--steam)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--steam);outline-offset:2px}
+code,pre,.mono{font-family:var(--font-mono)}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.rail{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left));background:rgba(18,14,11,.95);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--text)}
+.logo b{font-family:var(--font-display);font-size:18px;letter-spacing:.02em}
+.logo b span{color:var(--accent)}
+.logo small{font:12px var(--font-mono);color:var(--dim)}
+.rail nav{display:flex;gap:4px;flex-wrap:wrap}
+.rail nav a{color:var(--muted);text-decoration:none;border:1px solid transparent;border-radius:8px;padding:6px 11px}
+.rail nav a[aria-current=page]{color:var(--text);border-color:var(--line-2);background:var(--panel)}
+.rail nav a:hover{color:var(--text)}
+.spacer{flex:1}
+.player{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none;color:var(--text)}
+.player .lvl{width:30px;height:30px;display:grid;place-items:center;font:700 13px var(--font-display);color:var(--accent-ink);background:var(--accent);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.player .who{display:grid;line-height:1.15}
+.player .who b{font-size:13px}
+.player .who small{font-size:12px;color:var(--muted)}
+.xpbar{width:90px;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:3px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--steam))}
+main{padding:0 max(16px,env(safe-area-inset-left)) 40px;max-width:1480px;margin:0 auto}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center;padding:40px 0 28px}
+.eyebrow{font:12px var(--font-mono);color:var(--steam)}
+.hero h1{font-size:clamp(30px,4.6vw,54px);line-height:1.05;margin:12px 0 16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:17px;color:var(--muted);max-width:56ch;margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:10px 16px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-weight:600;text-decoration:none;min-height:42px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:none}
+.btn.small{padding:6px 11px;font-size:13px;min-height:34px}
+.i{display:inline-grid}.i svg{width:15px;height:15px;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px;max-width:520px}
+.stat{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg-2)}
+.stat b{display:block;font:700 22px var(--font-display)}
+.stat span{font-size:13px;color:var(--muted)}
+.arena-demo{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.arena-demo .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:12px var(--font-mono);color:var(--muted)}
+.arena-demo .bar i{width:9px;height:9px;border-radius:50%;background:var(--line-2);display:inline-block}
+.arena-demo .bar .live{margin-left:auto;color:var(--ok)}
+.demo-body{display:grid;grid-template-columns:1.25fr 1fr}
+.demo-grid{padding:14px}
+.demo-code{margin:0;padding:14px;font:12.5px/1.75 var(--font-mono);color:var(--muted);border-left:1px solid var(--line);background:var(--bg-2);white-space:pre;overflow-x:auto}
+.demo-code span{display:block;padding:0 6px;border-radius:4px}
+.demo-code .on{color:var(--text);background:rgba(255,177,61,.16)}
+.demo-hud{display:flex;gap:16px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);font:12.5px var(--font-mono);color:var(--muted);min-height:36px}
+.demo-hud b{color:var(--accent);font-weight:600}
+
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+.section-head h2{font-size:22px}
+.section-head p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+.track{display:grid;gap:10px}
+.station{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.station .no{font:800 30px/1 var(--font-display);color:var(--line-2)}
+.station .no small{display:block;font:12px var(--font-mono);color:var(--dim);margin-top:8px}
+.station h3{font:600 15px var(--font-body);margin-bottom:10px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);transition:border-color .15s,transform .15s;text-decoration:none;color:var(--text)}
+.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tile .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--panel-2);color:var(--accent)}
+.tile .ico svg{width:24px;height:24px}
+.tile .kind{font:12px var(--font-mono);color:var(--steam)}
+.tile .kind.game{color:var(--warn)}
+.tile b{display:block;font-size:15px;margin:2px 0 3px}
+.tile p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.tile .src{display:block;margin-top:6px;font:12px var(--font-mono);color:var(--dim)}
+.tile.featured{grid-column:span 2;background:linear-gradient(135deg,rgba(255,177,61,.10),transparent 60%),var(--panel);border-color:rgba(255,177,61,.35)}
+.tile.gm{border-color:rgba(243,194,79,.3)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:12px var(--font-mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:rgba(126,212,146,.45)}
+.chip.src{color:var(--steam);border-color:rgba(108,208,219,.35)}
+
+.recipe{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.lane{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:6px}
+.lane li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line);font-size:14px}
+.lane li::before{content:counter(s);width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 12px var(--font-mono)}
+.lane li b{color:var(--text)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.prog{border-collapse:collapse;width:100%;font-size:14px}
+table.prog th,table.prog td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.prog th{font:600 12px var(--font-mono);color:var(--dim);background:var(--bg-2)}
+table.prog td code{font-size:13px;color:var(--accent)}
+table.prog td.r{text-align:right;font-variant-numeric:tabular-nums}
+table.prog tr:last-child td{border-bottom:0}
+table.prog a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+
+.ide-head{display:flex;align-items:center;gap:12px;padding:16px 0 12px;flex-wrap:wrap}
+.ide-head h1{font-size:22px}
+.ide{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:12px;align-items:start}
+.col{display:grid;gap:12px}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.panel>header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.panel>header h2{font:600 12px var(--font-mono);color:var(--muted)}
+.statement{padding:8px 18px 16px;font-size:15px}
+.statement p,.statement li{max-width:70ch}
+.statement h3{font:600 15px var(--font-body);margin:18px 0 4px;color:var(--text)}
+.statement code{background:var(--panel-2);padding:1px 5px;border-radius:4px;font-size:13px}
+.statement pre.formula{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--accent);margin:6px 0}
+.statement .note{color:var(--muted);border-left:3px solid var(--accent);padding-left:10px;border-radius:0}
+.statement ul{padding-left:20px}
+.code{margin:0;padding:12px 14px;font:12.5px/1.6 var(--font-mono);background:#16110d;overflow-x:auto;white-space:pre;color:#efe3d3;border-radius:0 0 var(--r) var(--r)}
+.tk-k{color:#ffb13d}.tk-s{color:#8fd9a8}.tk-n{color:#c792ff}.tk-c{color:#7d6c5d;font-style:italic}.tk-t{color:#f39b6d}.tk-a{color:#6cd0db}
+
+.viz{padding:14px 16px 6px}
+.viz .rec{font-size:13.5px;color:var(--accent);margin-bottom:2px;white-space:pre-wrap}
+.viz .note{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+.dpg{display:grid;gap:4px;margin:4px 0 12px;overflow-x:auto;padding-bottom:2px}
+.dpg .h{font:12px var(--font-mono);color:var(--dim);text-align:center;align-self:end;padding:2px 0;white-space:nowrap}
+.dpg .rl{font:12px var(--font-mono);color:var(--muted);display:flex;align-items:center;padding-right:10px;white-space:nowrap}
+.dpg .c{position:relative;height:44px;border:1px solid var(--line-2);border-radius:7px;background:var(--panel-2);display:grid;place-items:center;font:600 15px var(--font-mono);color:var(--text);transition:background .2s,border-color .2s}
+.dpg .c.e{color:var(--dim);font-weight:400;background:var(--bg-2);border-style:dashed}
+.dpg .c.dep{border-color:var(--steam);background:rgba(108,208,219,.15);color:var(--steam);border-style:solid}
+.dpg .c.cur{border-color:var(--accent);background:rgba(255,177,61,.2);color:var(--accent);border-style:solid}
+.dpg .c.path{border-color:var(--ok);background:rgba(126,212,146,.16);color:var(--ok);border-style:solid}
+.dpg .c small{position:absolute;top:3px;left:6px;font:400 12px var(--font-mono);color:var(--dim)}
+.dpg .rl .ls{display:none}
+.dpg .c.na{background:none;border:0}
+.dpg.sub .c{height:58px}.dpg.sub .c span{margin-top:14px}
+.dpg.compact{gap:3px;margin:0}.dpg.compact .c{height:32px;font-size:13px;border-radius:5px}
+.msg{min-height:50px;margin:4px 0 10px;font-size:14.5px;line-height:1.5}
+.okc{color:var(--ok)}.badc{color:var(--bad)}.warnc{color:var(--warn)}
+.guess{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,177,61,.4);border-radius:9px;background:rgba(255,177,61,.06)}
+.guess label{font-size:14px;color:var(--muted)}
+.guess input{width:110px;height:42px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:8px;color:var(--text);font:600 16px var(--font-mono);padding:0 10px}
+.guess .err{color:var(--bad);font-size:13.5px}
+.guess .tries{font-size:12.5px;color:var(--dim);margin-left:auto}
+.vctrl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.iconbtn{width:38px;height:34px;display:inline-grid;place-items:center;border-radius:7px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
+.iconbtn:hover{border-color:var(--muted)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;min-height:34px}
+.tog input{accent-color:var(--accent);width:17px;height:17px}
+.hud{font:12.5px var(--font-mono);color:var(--muted);margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px 12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid}
+.lg-cur{background:rgba(255,177,61,.2);border-color:var(--accent)!important}
+.lg-dep{background:rgba(108,208,219,.15);border-color:var(--steam)!important}
+.lg-path{background:rgba(126,212,146,.16);border-color:var(--ok)!important}
+.lg-memo{border-style:dashed!important;border-color:var(--steam)!important;border-radius:50%!important}
+.lg-node{background:var(--panel-2);border-color:var(--line-2)!important;border-radius:50%!important}
+.lg-sel{background:rgba(255,177,61,.2);border-color:var(--accent)!important;border-radius:50%!important}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 11px;font:12.5px var(--font-mono);color:var(--muted);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.fibbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.lbl{font-size:12.5px;color:var(--dim)}
+.tree{display:block;width:100%;height:auto}
+.tree g{cursor:pointer}
+.tree text{font:600 12px var(--font-mono)}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.strip{margin-top:8px}
+.fig{margin:2px 0 12px}
+.chainfig{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.mx{display:grid;justify-items:center;gap:2px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);min-width:58px}
+.mx b{font:700 14px var(--font-mono)}.mx span{font:12px var(--font-mono);color:var(--muted)}
+.mx.in{border-color:var(--steam);background:rgba(108,208,219,.12)}.mx.in b{color:var(--steam)}
+.cut{width:4px;border-radius:2px;background:var(--accent);margin:0 2px}
+.figcap{font-size:14px;color:var(--muted);margin-top:8px}
+.parenbig{font-size:20px;color:var(--ok);margin-top:10px;overflow-wrap:anywhere}
+.polyfig{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.polyfig text{font:600 12px var(--font-mono)}
+
+.game{max-width:980px;margin:0 auto}
+.game-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 10px}
+.game-head h1{font-size:22px}
+.scorebox{margin-left:auto;display:flex;gap:14px;font:13px var(--font-mono);color:var(--muted)}
+.scorebox b{color:var(--accent);font-size:16px}
+.meta{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.center-card{text-align:center;padding:34px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:grid;gap:12px;justify-items:center}
+.center-card h2{font-size:24px}
+.center-card p{color:var(--muted);max-width:60ch;margin:0}
+.explain{border:1px solid var(--line);border-left:3px solid var(--steam);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;background:var(--bg-2);margin:0 0 12px}
+.xpgain{font:700 15px var(--font-display);color:var(--accent)}
+.gt{font-size:20px;margin:10px 0 4px}
+.match{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:10px;margin-top:12px}
+.colm{display:grid;gap:8px;align-content:start}
+.chipbtn{border:1px solid var(--line-2);background:var(--panel);border-radius:9px;padding:10px 12px;text-align:left;font-size:14px;min-height:44px}
+.colm:last-child .chipbtn{font-family:var(--font-mono);font-size:13px}
+.chipbtn:hover{border-color:var(--accent)}
+.chipbtn.sel{border-color:var(--steam);background:rgba(108,208,219,.12)}
+.chipbtn.done{border-color:rgba(126,212,146,.5);background:rgba(126,212,146,.10);cursor:default}
+.chipbtn.miss{animation:shake .32s;border-color:var(--bad)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.profile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:18px 0 14px}
+.lvlbig{width:86px;height:98px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--accent);color:var(--accent-ink);font:800 34px var(--font-display)}
+.bigbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 6px;max-width:420px}
+.bigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--steam))}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;background:var(--panel-2);border:1px solid var(--line-2);padding:10px 16px;border-radius:10px;font-size:14px}
+
+@media (max-width:1080px){.hero,.ide{grid-template-columns:1fr}.ide>.col:last-child{order:-1}}
+@media (max-width:900px){.recipe{grid-template-columns:1fr}}
+@media (max-width:640px){
+.demo-body{grid-template-columns:1fr}.demo-code{border-left:0;border-top:1px solid var(--line)}
+.station{grid-template-columns:1fr;gap:6px}.tile.featured{grid-column:auto}
+.match{grid-template-columns:1fr}.player .who{display:none}.hud{margin-left:0}
+.logo small,.spacer,.kh{display:none}.player{margin-left:auto}.rail nav{order:3;width:100%}
+.dpg .rl .lf{display:none}.dpg .rl .ls{display:inline}
+.stats3 .stat b{font-size:17px}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 12px!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--dim);font:12px var(--font-mono)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="rail">
+  <a class="logo" href="#"><b>PD <span>Arena</span></b><small>programare dinamică · cap. 18</small></a>
+  <nav aria-label="Secțiuni">
+    <a href="#" data-nav="traseu">Traseu</a>
+    <a href="#g-celula" data-nav="celula">Ghicește celula</a>
+    <a href="#g-recurente" data-nav="recurente">Recurențe</a>
+    <a href="#progres" data-nav="progres">Progres</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="player" href="#progres" aria-label="Progresul tău"><span class="lvl" id="pl">1</span><span class="who"><b id="pt">Nivel 1 · Începător</b><small id="px">0 XP</small><span class="xpbar"><i id="pb" style="width:0%"></i></span></span></a>
+</header>
+
+<main>
+<section id="v-home">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Capitolul 18 · Programarea algoritmilor</div>
+      <h1>Rezolvi fiecare subproblemă <em>o singură dată</em>.</h1>
+      <p class="lede">Programarea dinamică memorează soluțiile subproblemelor și le refolosește. Aici o vezi la lucru pe cele cinci probleme canonice din curs, plus parantezarea optimă și aplicația ei, triangularizarea unui poligon: fiecare celulă a tabelului apare din celulele de care depinde, iar la final refaci soluția mergând înapoi prin tabel.</p>
+      <div class="cta"><a class="btn primary" href="#l-fib">Începe cu Fibonacci</a><a class="btn" href="#g-celula">Ghicește celula</a></div>
+      <div class="stats">
+        <div class="stat"><b>7</b><span>lecții interactive</span></div>
+        <div class="stat"><b>2</b><span>jocuri de antrenament</span></div>
+        <div class="stat"><b id="hx">0</b><span>XP-ul tău</span></div>
+      </div>
+    </div>
+    <div class="arena-demo" role="img" aria-label="Demonstrație: tabelul rucsacului 0–1 completat pas cu pas, cu linia de cod care rulează">
+      <div class="bar"><i></i><i></i><i></i><span>rucsac_01.cpp · W = 5</span><span class="live">● pas cu pas</span></div>
+      <div class="demo-body"><div class="demo-grid" id="dg"></div><pre class="demo-code" id="dc"></pre></div>
+      <div class="demo-hud" id="dh"></div>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Traseul capitolului</h2><p>Lecțiile urmează ordinea din curs, cu aceleași exemple numerice. Jocurile generează instanțe noi la fiecare rundă, deci nu se pot învăța pe de rost.</p></div>
+  <div class="track">
+    <div class="station"><div class="no">01<small>ideea</small></div><div><h3>Subprobleme suprapuse, memoizare și tabulare</h3><div class="tiles">
+      <a class="tile featured" href="#l-fib"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M11 7.5l-4 8M13 7.5l4 8"/></svg></span><span><span class="kind">lecție</span><b>Șirul lui Fibonacci</b><p>Arborele de apeluri arată de ce recursia directă e O(2ⁿ). Comuți pe memoizare și vezi cum dispar ramurile repetate, apoi cum arată același calcul ca tabel bottom-up.</p><span class="src">curs 18.4.1 · Listarea 18.1</span></span><span data-st="fib"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">02<small>o dimensiune</small></div><div><h3>Tabel pe un singur rând</h3><div class="tiles">
+      <a class="tile" href="#l-kadane"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-6 4 9 4-12 3 7 3-3"/></svg></span><span><span class="kind">lecție</span><b>Suma maximă pe subsecvență</b><p>Algoritmul lui Kadane: continui subsecvența sau începi una nouă.</p><span class="src">curs 18.4.2 · Listarea 18.2</span></span><span data-st="kadane"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">03<small>două dimensiuni</small></div><div><h3>Tabele pe linii și coloane, cu reconstrucția soluției</h3><div class="tiles">
+      <a class="tile" href="#l-rucsac"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5h6v3M4 13h16"/></svg></span><span><span class="kind">lecție</span><b>Rucsacul 0–1</b><p>Fiecare celulă alege între „fără obiect” și „cu obiect”.</p><span class="src">curs 18.4.3 · Listarea 18.3</span></span><span data-st="rucsac"></span></a>
+      <a class="tile" href="#l-drum"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7v5h5v5h5"/></svg></span><span><span class="kind">lecție</span><b>Drum de cost minim</b><p>Într-o matrice, doar la dreapta sau în jos: sus sau stânga, care e mai ieftin?</p><span class="src">curs 18.4.4 · Listarea 18.4</span></span><span data-st="drum"></span></a>
+      <a class="tile" href="#l-lcs"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/><path d="M18 10l2 2-2 2"/></svg></span><span><span class="kind">lecție</span><b>Cel mai lung subșir comun</b><p>LCS: diagonală când literele coincid, altfel maximul dintre sus și stânga.</p><span class="src">curs 18.4.5 · Listarea 18.5</span></span><span data-st="lcs"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">04<small>intervale</small></div><div><h3>Tabel completat pe diagonale, după lungimea intervalului</h3><div class="tiles">
+      <a class="tile" href="#l-paranteze"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4c-3 4-3 12 0 16M16 4c3 4 3 12 0 16"/><path d="M11 9h2M11 15h2"/></svg></span><span><span class="kind">lecție</span><b>Parantezarea optimă</b><p>Unde pui parantezele într-un produs de matrice ca să faci cât mai puține înmulțiri.</p><span class="src">lecție suplimentară</span></span><span data-st="paranteze"></span></a>
+      <a class="tile" href="#l-triang"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 6-3 11H7L4 9z"/><path d="M12 3L7 20M12 3l5 17"/></svg></span><span><span class="kind">lecție</span><b>Triangularizarea optimă</b><p>Aceeași recurență pe un poligon convex: fiecare triunghi ales corespunde unei înmulțiri.</p><span class="src">lecție suplimentară · aplicația parantezării</span></span><span data-st="triang"></span></a>
+    </div></div></div>
+    <div class="station"><div class="no">05<small>antrenament</small></div><div><h3>Verifică-te</h3><div class="tiles">
+      <a class="tile gm" href="#g-celula"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span><span class="kind game">joc</span><b>Ghicește celula</b><p>10 runde pe tabele generate aleator. Calculezi celula marcată din vecinii ei.</p></span><span data-st="g-celula"></span></a>
+      <a class="tile gm" href="#g-recurente"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14l4-4M8 12l-2 2a3 3 0 0 0 4 4l2-2M16 12l2-2a3 3 0 0 0-4-4l-2 2"/></svg></span><span><span class="kind game">joc</span><b>Recurența potrivită</b><p>Potrivești fiecare problemă cu recurența ei și fiecare noțiune cu definiția ei.</p></span><span data-st="g-recurente"></span></a>
+    </div></div></div>
+  </div>
+
+  <div class="section-head"><h2>Aceeași rețetă pentru toate</h2><p>PD se aplică atunci când problema are substructură optimă (soluția optimă se compune din soluțiile optime ale subproblemelor) și subprobleme suprapuse (aceleași subprobleme apar de mai multe ori).</p></div>
+  <div class="recipe">
+    <ol class="lane">
+      <li><span><b>Definește starea:</b> ce înseamnă <code>dp[i]</code> sau <code>dp[i][j]</code>, în cuvinte.</span></li>
+      <li><span><b>Scrie recurența:</b> cum se obține o celulă din celule deja calculate.</span></li>
+      <li><span><b>Fixează cazurile de bază:</b> valorile care nu depind de nimic.</span></li>
+      <li><span><b>Alege ordinea de completare,</b> astfel încât fiecare dependență să fie gata la timp.</span></li>
+      <li><span><b>Citește răspunsul</b> și, dacă e nevoie, refă soluția mergând înapoi prin tabel.</span></li>
+    </ol>
+    <div class="tablewrap"><table class="prog stack">
+      <thead><tr><th>Problemă</th><th>Stare</th><th>Depinde de</th><th>Complexitate</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Problemă"><a href="#l-fib">Fibonacci</a></td><td data-l="Stare"><code>dp[i]</code> = F(i)</td><td data-l="Depinde de">i−1, i−2</td><td data-l="Complexitate">O(n), memorie O(1)</td></tr>
+        <tr><td data-l="Problemă"><a href="#l-kadane">Kadane</a></td><td data-l="Stare">cea mai bună sumă care se termină exact la i</td><td data-l="Depinde de">i−1</td><td data-l="Complexitate">O(n), memorie O(1)</td></tr>
+        <tr><td data-l="Problemă"><a href="#l-rucsac">Rucsac 0–1</a></td><td data-l="Stare">valoarea maximă cu primele i obiecte și capacitatea c</td><td data-l="Depinde de">linia i−1</td><td data-l="Complexitate">O(n·W), memorie O(W)</td></tr>
+        <tr><td data-l="Problemă"><a href="#l-drum">Drum minim</a></td><td data-l="Stare">costul minim până la (i, j)</td><td data-l="Depinde de">sus, stânga</td><td data-l="Complexitate">O(n·m)</td></tr>
+        <tr><td data-l="Problemă"><a href="#l-lcs">LCS</a></td><td data-l="Stare">LCS pentru prefixele x₁..xᵢ și y₁..yⱼ</td><td data-l="Depinde de">diagonală, sus, stânga</td><td data-l="Complexitate">O(m·n)</td></tr>
+        <tr><td data-l="Problemă"><a href="#l-paranteze">Parantezare</a></td><td data-l="Stare">costul minim pentru produsul Aᵢ…Aⱼ</td><td data-l="Depinde de">toate tăieturile k din interval</td><td data-l="Complexitate">O(n³), memorie O(n²)</td></tr>
+        <tr><td data-l="Problemă"><a href="#l-triang">Triangularizare</a></td><td data-l="Stare">greutatea minimă pentru poligonul vᵢ…vⱼ</td><td data-l="Depinde de">toate vârfurile k dintre i și j</td><td data-l="Complexitate">O(n³), memorie O(n²)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <footer class="foot"><span>Exemplele numerice și codul C++ provin din capitolul 18 al cursului „Programarea Algoritmilor”, ediția a doua (2026), licență CC0. Parantezarea și triangularizarea sunt lecții suplimentare, cu cod scris separat.</span><span>Progresul se salvează doar în acest browser.</span></footer>
+</section>
+<section id="v-view" hidden></section>
+</main>
+</div>
+
+<template id="t-fib">
+<p>Șirul lui Fibonacci: <code>F(0) = 0</code>, <code>F(1) = 1</code> și <code>F(n) = F(n−1) + F(n−2)</code> pentru n ≥ 2.</p>
+<h3>De ce e lentă recursia directă</h3>
+<p>Apelul <code>F(n)</code> cere <code>F(n−1)</code> și <code>F(n−2)</code>, iar <code>F(n−1)</code> cere din nou <code>F(n−2)</code>. Timpul respectă <code>T(n) = T(n−1) + T(n−2)</code>, deci crește exponențial, O(2ⁿ). În arbore, fiecare nod repetat e muncă făcută degeaba: asta înseamnă subprobleme suprapuse.</p>
+<h3>Două feluri de a repara</h3>
+<ul>
+<li><b>Top-down (memoizare):</b> păstrezi recursia, dar salvezi <code>memo[n]</code> la primul calcul. Apelurile repetate se opresc imediat (nodurile punctate din arbore).</li>
+<li><b>Bottom-up (tabulare):</b> completezi <code>dp[0..n]</code> de la stânga la dreapta, cu <code>dp[i] = dp[i−1] + dp[i−2]</code>.</li>
+</ul>
+<p>Amândouă sunt O(n). Varianta bottom-up se poate reduce la memorie O(1), pentru că ai nevoie doar de ultimele două valori.</p>
+<p class="note">Din curs: toate trei variantele afișează F(50) = 12 586 269 025, iar varianta recursivă fără memoizare ar face aproximativ 4·10¹⁰ apeluri.</p>
+<h3>De încercat</h3>
+<p>Comută între cele două moduri și urmărește câte apeluri dispar. Apasă pe un nod ca să vezi de câte ori se calculează aceeași subproblemă.</p>
+</template>
+
+<template id="t-kadane">
+<p>Se dă un șir de numere întregi <code>a[0..n−1]</code>. Căutăm subsecvența <b>contiguă</b> cu suma maximă.</p>
+<h3>Starea</h3>
+<p><code>dp[i]</code> = suma maximă a unei subsecvențe care se termină <b>exact</b> la poziția i.</p>
+<h3>Recurența</h3>
+<pre class="formula">dp[0] = a[0]
+dp[i] = max(a[i], a[i] + dp[i−1])</pre>
+<p>La fiecare poziție ai două opțiuni: continui subsecvența care se termina la i − 1 sau începi una nouă chiar din i. Dacă <code>dp[i−1]</code> e negativ, nu merită continuat.</p>
+<h3>Răspunsul</h3>
+<p>Nu e ultima celulă, ci maximul de pe tot rândul: <code>max_so_far = max dp[i]</code>. Ca să afli și pozițiile, ții minte unde a început subsecvența curentă (variabila <code>start</code> din cod).</p>
+<p>Complexitate: O(n) timp și O(1) memorie, pentru că fiecare celulă depinde doar de cea din stânga.</p>
+<p class="note">Aplicații din curs: intervalele de energie maximă dintr-un semnal, perioadele cu consum ridicat dintr-un șir de măsurători, ferestrele cu deviație maximă în datele de la senzori.</p>
+</template>
+
+<template id="t-rucsac">
+<p>Ai un rucsac de capacitate <code>W</code> și n obiecte, fiecare cu greutatea <code>wᵢ</code> și valoarea <code>vᵢ</code>. Alegi o submulțime (fiecare obiect cel mult o dată) cu suma greutăților ≤ W și valoarea totală maximă.</p>
+<h3>Starea</h3>
+<p><code>dp[i][c]</code> = valoarea maximă folosind doar primele i obiecte și o capacitate c.</p>
+<h3>Recurența</h3>
+<pre class="formula">dp[0][c] = 0
+dp[i][c] = dp[i−1][c]                          dacă wᵢ > c
+dp[i][c] = max(dp[i−1][c], dp[i−1][c−wᵢ] + vᵢ)    altfel</pre>
+<p>Urmărește celulele turcoaz: celula (i, c) citește linia de deasupra în două locuri, drept deasupra (<b>fără</b> obiectul i) și cu wᵢ coloane mai la stânga (<b>cu</b> obiectul i, plus valoarea lui).</p>
+<h3>Reconstrucția</h3>
+<p>Pornești din <code>dp[n][W]</code> și urci câte o linie: dacă <code>dp[i][c] ≠ dp[i−1][c]</code>, obiectul i a fost luat și scazi wᵢ din c.</p>
+<h3>Memorie O(W)</h3>
+<p>Poți păstra un singur vector, dar parcurgi c <b>descrescător</b>, ca valoarea din stânga să fie încă cea de pe linia veche. Dacă c ar crește, un obiect ar putea fi luat de mai multe ori: asta rezolvă, de fapt, rucsacul nelimitat.</p>
+<p>Complexitate: O(n·W). Depinde de valoarea lui W, nu doar de numărul de obiecte, deci e un algoritm pseudo-polinomial (vezi capitolul 20).</p>
+<p class="note">Aplicații din curs: alocarea sarcinilor pe un microcontroler cu resurse limitate, alegerea componentelor după buget și spațiu, selecția senzorilor sub o limită de consum.</p>
+</template>
+
+<template id="t-drum">
+<p>Dată o matrice de costuri <code>Cost[0..n−1][0..m−1]</code>, cauți drumul de cost minim de la (0, 0) la (n−1, m−1), mergând doar la dreapta sau în jos. Costul unui drum e suma celulelor prin care trece.</p>
+<h3>Starea</h3>
+<p><code>dp[i][j]</code> = costul minim pentru a ajunge în celula (i, j).</p>
+<h3>Recurența</h3>
+<pre class="formula">dp[0][0] = Cost[0][0]
+dp[i][0] = Cost[i][0] + dp[i−1][0]
+dp[0][j] = Cost[0][j] + dp[0][j−1]
+dp[i][j] = Cost[i][j] + min(dp[i−1][j], dp[i][j−1])</pre>
+<p>În celula (i, j) poți ajunge doar de sus sau din stânga, așa că alegi varianta mai ieftină. Primul rând și prima coloană au o singură variantă.</p>
+<h3>Reconstrucția</h3>
+<p>De la colțul din dreapta-jos mergi înapoi spre vecinul (sus sau stânga) cu <code>dp</code> mai mic, până ajungi în (0, 0).</p>
+<p>Complexitate: O(n·m) timp și memorie.</p>
+<p class="note">Aplicații din curs: rutarea traseelor pe PCB (cost = lungime + constrângeri EMI), rutarea în rețele de senzori, planificarea căilor într-o rețea on-chip.</p>
+</template>
+
+<template id="t-lcs">
+<p>Dându-se două șiruri X = x₁…xₘ și Y = y₁…yₙ, cauți cel mai lung șir care apare în amândouă ca <b>subșir</b>: caracterele păstrează ordinea, dar nu trebuie să fie consecutive. E baza utilitarelor de comparare a fișierelor (<code>diff</code>) și a comparării secvențelor ADN.</p>
+<h3>Starea</h3>
+<p><code>L[i][j]</code> = lungimea LCS pentru prefixele x₁…xᵢ și y₁…yⱼ.</p>
+<h3>Recurența</h3>
+<pre class="formula">L[i][j] = 0                            dacă i = 0 sau j = 0
+L[i][j] = L[i−1][j−1] + 1              dacă xᵢ = yⱼ
+L[i][j] = max(L[i−1][j], L[i][j−1])    altfel</pre>
+<p>Dacă ultimele caractere coincid, fac parte dintr-un LCS și pasul e pe diagonală. Altfel, cel puțin unul dintre ele nu face parte din soluție: încerci să-l elimini pe rând și păstrezi varianta mai bună.</p>
+<h3>Reconstrucția</h3>
+<p>Pornești din <code>L[m][n]</code>: pe diagonală când literele coincid (și păstrezi litera), altfel spre vecinul mai mare. Literele adunate, citite invers, formează LCS-ul.</p>
+<p>Complexitate: O(m·n). Tabelul are (m+1)(n+1) celule, fiecare calculată în O(1).</p>
+<p class="note">Din curs: lcs("COART", "CAR") = "CAR", iar lcs("ALGORITM", "LOGARITM") are lungimea 6.</p>
+</template>
+
+<template id="t-paranteze">
+<p>Avem de calculat produsul A₁·A₂·…·Aₙ, unde matricea Aᵢ are dimensiunea p[i−1] × p[i]. Înmulțirea matricelor e asociativă, deci rezultatul nu depinde de parantezare, dar costul da: produsul unei matrice a × b cu una b × c cere a·b·c înmulțiri scalare. Căutăm parantezarea cu costul total minim.</p>
+<p>Pe exemplul de aici, cu p = (8, 3, 6, 2, 9, 4), înmulțirea de la stânga la dreapta costă 672 de înmulțiri scalare, iar parantezarea optimă doar 220.</p>
+<h3>Starea</h3>
+<p><code>m[i][j]</code> = costul minim pentru a calcula produsul Aᵢ·…·Aⱼ.</p>
+<h3>Recurența</h3>
+<pre class="formula">m[i][i] = 0
+m[i][j] = min { m[i][k] + m[k+1][j] + p[i−1]·p[k]·p[j]  :  i ≤ k &lt; j }</pre>
+<p>Ultima înmulțire taie lanțul după o matrice Aₖ: în stânga rămâne un produs p[i−1] × p[k], în dreapta unul p[k] × p[j], iar unirea lor costă p[i−1]·p[k]·p[j]. Încerci toate tăieturile și păstrezi cea mai ieftină în <code>s[i][j]</code> (eticheta k= din colțul celulei).</p>
+<h3>Ordinea de completare</h3>
+<p>Aici apare ceva nou față de lecțiile anterioare: celula (i, j) nu depinde de vecinii de sus sau din stânga, ci de toate intervalele mai scurte din interiorul ei. Tabelul se completează pe diagonale, după lungimea intervalului: întâi perechile, apoi tripletele și așa mai departe. Partea de sub diagonală nu se folosește.</p>
+<h3>Reconstrucția</h3>
+<p>Pornești din <code>s[1][n]</code>: tai lanțul după matricea indicată, apoi repeți recursiv pe cele două bucăți.</p>
+<p>Complexitate: O(n³) timp (n² celule, fiecare cu până la n tăieturi) și O(n²) memorie.</p>
+<p class="note">Lecție suplimentară, în afara capitolului 18. Aplicația ei geometrică, triangularizarea optimă a unui poligon convex, e lecția următoare.</p>
+</template>
+
+<template id="t-triang">
+<p>Un poligon convex cu vârfurile v₀, v₁, …, vₙ se împarte în n − 1 triunghiuri prin diagonale care nu se intersectează. Fiecare triunghi are o greutate, iar triangularizarea optimă e cea cu suma greutăților minimă. Varianta clasică ia ca greutate perimetrul triunghiului; aici fiecare vârf are o valoare wᵢ, iar triunghiul (i, k, j) cântărește wᵢ·wₖ·wⱼ.</p>
+<h3>Legătura cu parantezarea</h3>
+<p>Latura v₀vₙ aparține exact unui triunghi, (v₀, vₖ, vₙ). Acesta împarte restul poligonului în două poligoane mai mici, v₀…vₖ și vₖ…vₙ, exact cum tăietura după Aₖ împarte lanțul de matrice. Dacă valorile vârfurilor sunt chiar dimensiunile p, triunghiul (i, k, j) costă p[i]·p[k]·p[j], la fel ca înmulțirea care unește cele două bucăți. Un poligon cu n + 1 vârfuri corespunde astfel unui lanț de n matrice, iar fiecare triangularizare, unei parantezări.</p>
+<h3>Starea</h3>
+<p><code>t[i][j]</code> = greutatea minimă a triangularizării poligonului vᵢ, vᵢ₊₁, …, vⱼ.</p>
+<h3>Recurența</h3>
+<pre class="formula">t[i][i+1] = 0          (o singură latură, niciun triunghi)
+t[i][j] = min { t[i][k] + t[k][j] + w[i]·w[k]·w[j]  :  i &lt; k &lt; j }</pre>
+<p>Pe latura vᵢvⱼ se sprijină un singur triunghi, iar tu alegi al treilea lui vârf k. Liniile punctate din desen arată toate variantele, iar triunghiul evidențiat este cel ales.</p>
+<p>Tabelul are aceleași valori ca la parantezare, doar indicii sunt decalați: <code>t[i−1][j] = m[i][j]</code>. Rezultatul final e tot 220, iar triunghiurile (0, 3, 5), (0, 1, 3), (1, 2, 3) și (3, 4, 5) corespund parantezării ((A1(A2A3))(A4A5)). Complexitatea e tot O(n³).</p>
+<p class="note">Lecție suplimentară. Cu greutatea dată de perimetru sau de lungimea diagonalelor, algoritmul rămâne același; se schimbă doar funcția de greutate.</p>
+</template>
+
+<script type="text/plain" id="code-fib">#include <iostream>
+#include <vector>
+
+long long fib_memo(int n, std::vector<long long>& memo) {   // top-down
+    if (n <= 1) return n;
+    if (memo[n] >= 0) return memo[n];
+    return memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo);
+}
+
+long long fib_tabel(int n) {                                // bottom-up
+    if (n <= 1) return n;
+    std::vector<long long> dp(n + 1);
+    dp[0] = 0; dp[1] = 1;
+    for (int i = 2; i <= n; ++i) dp[i] = dp[i - 1] + dp[i - 2];
+    return dp[n];
+}
+
+long long fib_O1(int n) {                                   // memorie O(1)
+    long long a = 0, b = 1;                                 // F(i), F(i+1)
+    for (int i = 0; i < n; ++i) { long long t = a + b; a = b; b = t; }
+    return a;
+}
+
+int main() {
+    int n = 50;
+    std::vector<long long> memo(n + 1, -1);
+    std::cout << fib_memo(n, memo) << " " << fib_tabel(n) << " "
+              << fib_O1(n) << "\n";
+}</script>
+
+<script type="text/plain" id="code-kadane">#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> a = {3, -2, 5, -1};
+    long long best = a[0], curent = a[0];
+    int start = 0, best_st = 0, best_dr = 0;
+    for (int i = 1; i < (int)a.size(); ++i) {
+        if (curent + a[i] < a[i]) {     // mai bine începem din nou
+            curent = a[i];
+            start = i;
+        } else {
+            curent += a[i];             // extindem secvența curentă
+        }
+        if (curent > best) { best = curent; best_st = start; best_dr = i; }
+    }
+    std::cout << "suma maxima " << best << " pe pozitiile " << best_st
+              << ".." << best_dr << "\n";  // suma maxima 6 pe pozitiile 0..2
+}</script>
+
+<script type="text/plain" id="code-rucsac">#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    int W = 5;
+    vector<int> w = {0, 2, 3, 1};      // indexare de la 1, ca în text
+    vector<int> v = {0, 6, 10, 3};
+    int n = (int)w.size() - 1;
+    vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));
+    for (int i = 1; i <= n; ++i)
+        for (int c = 0; c <= W; ++c) {
+            dp[i][c] = dp[i - 1][c];                    // fără obiectul i
+            if (w[i] <= c)                              // cu obiectul i
+                dp[i][c] = max(dp[i][c], dp[i - 1][c - w[i]] + v[i]);
+        }
+    cout << "Valoare maxima: " << dp[n][W] << "\nObiecte alese:";
+    for (int i = n, c = W; i >= 1; --i)
+        if (dp[i][c] != dp[i - 1][c]) { cout << " " << i; c -= w[i]; }
+    cout << "\n";
+
+    // varianta cu un singur vector: c parcurs DESCRESCĂTOR, ca fiecare
+    // obiect să fie folosit cel mult o dată
+    vector<int> f(W + 1, 0);
+    for (int i = 1; i <= n; ++i)
+        for (int c = W; c >= w[i]; --c)
+            f[c] = max(f[c], f[c - w[i]] + v[i]);
+    cout << "Varianta O(W) memorie: " << f[W] << "\n";
+}</script>
+
+<script type="text/plain" id="code-drum">#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<vector<int>> cost = {{1, 3, 5}, {2, 1, 2}, {4, 3, 1}};
+    int n = cost.size(), m = cost[0].size();
+    vector<vector<int>> dp(n, vector<int>(m));
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < m; ++j) {
+            if (i == 0 && j == 0) dp[i][j] = cost[i][j];
+            else if (i == 0)      dp[i][j] = cost[i][j] + dp[i][j - 1];
+            else if (j == 0)      dp[i][j] = cost[i][j] + dp[i - 1][j];
+            else dp[i][j] = cost[i][j] + min(dp[i - 1][j], dp[i][j - 1]);
+        }
+    cout << "Cost minim: " << dp[n - 1][m - 1] << "\nDrum (invers): ";
+    int i = n - 1, j = m - 1;
+    while (true) {
+        cout << "(" << i << "," << j << ") ";
+        if (i == 0 && j == 0) break;
+        if (i == 0) --j;
+        else if (j == 0) --i;
+        else if (dp[i - 1][j] <= dp[i][j - 1]) --i;   // de unde am venit?
+        else --j;
+    }
+    cout << "\n";
+}</script>
+
+<script type="text/plain" id="code-lcs">#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+string lcs(const string& X, const string& Y) {
+    int m = X.size(), n = Y.size();
+    vector<vector<int>> L(m + 1, vector<int>(n + 1, 0));
+    for (int i = 1; i <= m; ++i)
+        for (int j = 1; j <= n; ++j)
+            L[i][j] = (X[i - 1] == Y[j - 1]) ? L[i - 1][j - 1] + 1
+                                             : max(L[i - 1][j], L[i][j - 1]);
+    string rez;                                    // reconstrucție de la final
+    for (int i = m, j = n; i > 0 && j > 0; ) {
+        if (X[i - 1] == Y[j - 1]) { rez += X[i - 1]; --i; --j; }
+        else if (L[i - 1][j] >= L[i][j - 1]) --i;
+        else --j;
+    }
+    reverse(rez.begin(), rez.end());
+    return rez;
+}
+
+int main() {
+    cout << lcs("COART", "CAR") << "\n";            // CAR
+    cout << lcs("ALGORITM", "LOGARITM") << "\n";    // un LCS de lungime 6
+}</script>
+
+<script type="text/plain" id="code-paranteze">#include <climits>
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+vector<vector<long long>> m;   // m[i][j] = cost minim pentru A_i ... A_j
+vector<vector<int>> s;         // s[i][j] = după care matrice tăiem
+
+string paranteze(int i, int j) {                       // reconstrucție recursivă
+    if (i == j) return "A" + to_string(i);
+    return "(" + paranteze(i, s[i][j]) + paranteze(s[i][j] + 1, j) + ")";
+}
+
+int main() {
+    vector<long long> p = {8, 3, 6, 2, 9, 4};   // A_i are dimensiunea p[i-1] x p[i]
+    int n = (int)p.size() - 1;
+    m.assign(n + 1, vector<long long>(n + 1, 0));
+    s.assign(n + 1, vector<int>(n + 1, 0));
+    for (int len = 2; len <= n; ++len)                 // pe diagonale
+        for (int i = 1; i + len - 1 <= n; ++i) {
+            int j = i + len - 1;
+            m[i][j] = LLONG_MAX;
+            for (int k = i; k < j; ++k) {              // ultima înmulțire, după A_k
+                long long cost = m[i][k] + m[k + 1][j] + p[i - 1] * p[k] * p[j];
+                if (cost < m[i][j]) { m[i][j] = cost; s[i][j] = k; }
+            }
+        }
+    cout << "Cost minim: " << m[1][n] << "\n";          // 220
+    cout << "Parantezare: " << paranteze(1, n) << "\n"; // ((A1(A2A3))(A4A5))
+}</script>
+
+<script type="text/plain" id="code-triang">#include <climits>
+#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+// poligon convex cu vârfurile v0..vn; vârful i are valoarea w[i]
+// greutatea triunghiului (i, k, j) este w[i] * w[k] * w[j]
+int main() {
+    vector<long long> w = {8, 3, 6, 2, 9, 4};
+    int n = (int)w.size() - 1;
+    vector<vector<long long>> t(n + 1, vector<long long>(n + 1, 0));
+    vector<vector<int>> s(n + 1, vector<int>(n + 1, -1));
+    for (int gap = 2; gap <= n; ++gap)                 // t[i][i+1] = 0: o latură
+        for (int i = 0; i + gap <= n; ++i) {
+            int j = i + gap;
+            t[i][j] = LLONG_MAX;
+            for (int k = i + 1; k < j; ++k) {          // al treilea vârf pe latura (i, j)
+                long long cost = t[i][k] + t[k][j] + w[i] * w[k] * w[j];
+                if (cost < t[i][j]) { t[i][j] = cost; s[i][j] = k; }
+            }
+        }
+    cout << "Greutate minima: " << t[0][n] << "\n";    // 220, ca la parantezare
+    vector<pair<int, int>> st = {{0, n}};               // triunghiurile soluției
+    while (!st.empty()) {
+        auto [i, j] = st.back(); st.pop_back();
+        if (j - i < 2) continue;
+        int k = s[i][j];
+        cout << "triunghi (" << i << ", " << k << ", " << j << ")\n";
+        st.push_back({k, j});
+        st.push_back({i, k});
+    }
+}</script>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fm = x => String(x).replace('-', '−');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mk = (R, C) => R.map(() => C.map(() => null));
+const parseNum = s => { s = String(s).trim().replace('−', '-'); return /^-?\d+$/.test(s) ? parseInt(s, 10) : null; };
+const sv = d => `<span class="i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+const IC = {
+  play: sv('<path d="M7 4v16l13-8z"/>'), pause: sv('<path d="M8 5v14M16 5v14"/>'),
+  next: sv('<path d="M9 6l6 6-6 6"/>'), prev: sv('<path d="M15 6l-6 6 6 6"/>'),
+  reset: sv('<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'), back: sv('<path d="M15 6l-6 6 6 6"/>'),
+  copy: sv('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>')
+};
+
+// ---------- progress ----------
+const KEY = 'pd-arena-v1';
+let S = { done: {}, games: {}, guess: 0 };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(S, s); } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const ORDER = ['fib', 'kadane', 'rucsac', 'drum', 'lcs', 'paranteze', 'triang'];
+const GAMES = [{ id: 'celula', t: 'Ghicește celula', max: 100 }, { id: 'recurente', t: 'Recurența potrivită', max: 30 }];
+const LEVELS = [0, 40, 100, 180, 280];
+const TITLES = ['Începător', 'Memoizator', 'Tabulator', 'Reconstructor', 'Maestru PD'];
+const xpOf = () => ORDER.filter(id => S.done[id]).length * 20 + GAMES.reduce((s, g) => s + (S.games[g.id] || 0), 0) + Math.min(S.guess || 0, 60);
+const lvlOf = x => { let l = 0; LEVELS.forEach((t, i) => { if (x >= t) l = i; }); return l; };
+function rail() {
+  const x = xpOf(), l = lvlOf(x), nx = LEVELS[l + 1], cu = LEVELS[l];
+  $('#pl').textContent = l + 1;
+  $('#pt').textContent = `Nivel ${l + 1} · ${TITLES[l]}`;
+  $('#px').textContent = `${x} XP`;
+  $('#pb').style.width = (nx ? Math.round(100 * (x - cu) / (nx - cu)) : 100) + '%';
+  $('#hx').textContent = x;
+  document.querySelectorAll('[data-st]').forEach(el => {
+    const k = el.dataset.st;
+    if (k.startsWith('g-')) { const b = S.games[k.slice(2)]; el.innerHTML = b ? `<span class="chip">record ${b}</span>` : ''; }
+    else el.innerHTML = S.done[k] ? '<span class="chip ok">✓ gata</span>' : '';
+  });
+}
+let toastT = null;
+function toast(msg) {
+  let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2400);
+}
+
+// ---------- DP problem generators ----------
+function genKadane(a) {
+  const rows = ['a[i]', 'dp[i]', 'max_so_far'], cols = a.map((_, i) => 'i=' + i), init = mk(rows, cols);
+  a.forEach((x, i) => init[0][i] = x);
+  const St = []; let dp = a[0], best = a[0], st = 0, bs = 0, be = 0;
+  St.push({ set: [[1, 0, dp], [2, 0, best]], cur: [[1, 0], [2, 0]], dep: [[0, 0]], ask: null, t: `Caz de bază: dp[0] = a[0] = ${fm(dp)} și max_so_far = ${fm(best)}.` });
+  for (let i = 1; i < a.length; i++) {
+    const c = a[i] + dp, nw = c < a[i], nd = nw ? a[i] : c;
+    if (nw) st = i;
+    if (nd > best) { best = nd; bs = st; be = i; }
+    St.push({ set: [[1, i, nd], [2, i, best]], cur: [[1, i], [2, i]], dep: [[0, i], [1, i - 1], [2, i - 1]], qdep: [[0, i], [1, i - 1]], ask: [1, i],
+      t: `dp[${i}] = max(a[${i}], a[${i}] + dp[${i - 1}]) = max(${fm(a[i])}, ${fm(a[i])} + ${fm(dp)} = ${fm(c)}) = ${fm(nd)} → ${nw ? 'începem o subsecvență nouă din i' : 'continuăm subsecvența de la i − 1'}. max_so_far = ${fm(best)}.` });
+    dp = nd;
+  }
+  const path = []; for (let i = bs; i <= be; i++) path.push([0, i]); path.push([2, a.length - 1]);
+  St.push({ set: [], cur: [], dep: [], path, ask: null, t: `Rezultat: suma maximă este ${fm(best)}, pentru subsecvența [${a.slice(bs, be + 1).map(fm).join(', ')}] (pozițiile ${bs}..${be}).` });
+  return { name: 'Kadane', rec: 'dp[i] = max(a[i], a[i] + dp[i−1]);  rezultat = max dp[i]', note: `a = [${a.map(fm).join(', ')}]`, rows, cols, init, S: St };
+}
+function genKnap(W, w, v) {
+  const n = w.length - 1;
+  const rows = ['i = 0 (fără obiecte)'].concat(w.slice(1).map((x, k) => `i = ${k + 1} (w=${x}, v=${v[k + 1]})`));
+  const cols = Array.from({ length: W + 1 }, (_, c) => 'c=' + c), init = mk(rows, cols);
+  const dp = Array.from({ length: n + 1 }, () => Array(W + 1).fill(0)); const St = [];
+  St.push({ set: cols.map((_, c) => [0, c, 0]), cur: cols.map((_, c) => [0, c]), dep: [], ask: null, t: 'Linia i = 0: fără niciun obiect, valoarea maximă e 0 pentru orice capacitate.' });
+  for (let i = 1; i <= n; i++) for (let c = 0; c <= W; c++) {
+    if (w[i] > c) {
+      dp[i][c] = dp[i - 1][c];
+      St.push({ set: [[i, c, dp[i][c]]], cur: [[i, c]], dep: [[i - 1, c]], ask: [i, c], t: `Obiectul ${i} (w=${w[i]}) nu încape în capacitatea ${c} → dp[${i}][${c}] = dp[${i - 1}][${c}] = ${dp[i][c]}.` });
+    } else {
+      const f = dp[i - 1][c], u = dp[i - 1][c - w[i]] + v[i]; dp[i][c] = Math.max(f, u);
+      St.push({ set: [[i, c, dp[i][c]]], cur: [[i, c]], dep: [[i - 1, c], [i - 1, c - w[i]]], ask: [i, c], t: `dp[${i}][${c}] = max(fără = dp[${i - 1}][${c}] = ${f},  cu = dp[${i - 1}][${c - w[i]}] + ${v[i]} = ${u}) = ${dp[i][c]}` + (u > f ? ' → luăm obiectul.' : ' → nu merită luat.') });
+    }
+  }
+  const path = [], taken = []; let c = W;
+  for (let i = n; i >= 1; i--) { path.push([i, c]); if (dp[i][c] !== dp[i - 1][c]) { taken.push(i); c -= w[i]; } }
+  path.push([0, c]);
+  taken.reverse();
+  St.push({ set: [], cur: [], dep: [], path, ask: null, t: `Valoare maximă: dp[${n}][${W}] = ${dp[n][W]}. Mergem înapoi: dacă dp[i][c] ≠ dp[i−1][c], obiectul i a fost luat (și scădem wᵢ din c). Obiecte alese: ${taken.length ? taken.join(taken.length === 2 ? ' și ' : ', ') : 'niciunul'}.` });
+  const short = rows.map((_, i) => 'i = ' + i);
+  return { name: 'Rucsac 0–1', short, rec: 'dp[i][c] = max(dp[i−1][c],  dp[i−1][c−wᵢ] + vᵢ)', note: `W = ${W}; obiecte (w, v): ${w.slice(1).map((x, k) => `(${x}, ${v[k + 1]})`).join(', ')}`, rows, cols, init, S: St };
+}
+function genDrum(C) {
+  const n = C.length, m = C[0].length;
+  const rows = C.map((_, i) => 'i = ' + i), cols = C[0].map((_, j) => 'j=' + j), init = mk(rows, cols);
+  const sub = C.map(r => r.map(x => 'cost ' + x)), dp = mk(rows, cols), St = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    let t, dep = [], ask = [i, j];
+    if (i === 0 && j === 0) { dp[i][j] = C[0][0]; ask = null; t = `Start: dp[0][0] = cost[0][0] = ${C[0][0]}.`; }
+    else if (i === 0) { dp[i][j] = C[i][j] + dp[i][j - 1]; dep = [[i, j - 1]]; t = `Primul rând: se poate veni doar din stânga → dp[0][${j}] = ${C[i][j]} + ${dp[i][j - 1]} = ${dp[i][j]}.`; }
+    else if (j === 0) { dp[i][j] = C[i][j] + dp[i - 1][j]; dep = [[i - 1, j]]; t = `Prima coloană: se poate veni doar de sus → dp[${i}][0] = ${C[i][j]} + ${dp[i - 1][j]} = ${dp[i][j]}.`; }
+    else { const s = dp[i - 1][j], l = dp[i][j - 1]; dp[i][j] = C[i][j] + Math.min(s, l); dep = [[i - 1, j], [i, j - 1]]; t = `dp[${i}][${j}] = cost ${C[i][j]} + min(sus = ${s}, stânga = ${l}) = ${dp[i][j]}.`; }
+    St.push({ set: [[i, j, dp[i][j]]], cur: [[i, j]], dep, ask, t });
+  }
+  const path = []; let i = n - 1, j = m - 1;
+  while (true) { path.push([i, j]); if (i === 0 && j === 0) break; if (i === 0) j--; else if (j === 0) i--; else if (dp[i - 1][j] <= dp[i][j - 1]) i--; else j--; }
+  const ps = path.slice().reverse().map(([a, b]) => `(${a},${b})`).join(' → ');
+  St.push({ set: [], cur: [], dep: [], path, ask: null, t: `Cost minim: ${dp[n - 1][m - 1]}. Drumul se reface de la final spre start, mergând mereu spre vecinul (sus sau stânga) cu dp mai mic: ${ps}.` });
+  return { name: 'Drum minim', rec: 'dp[i][j] = cost[i][j] + min(dp[i−1][j], dp[i][j−1])', note: 'Deplasare doar la dreapta sau în jos; colțul fiecărei celule arată costul ei.', rows, cols, init, sub, S: St };
+}
+function genLCS(X, Y) {
+  const m = X.length, n = Y.length;
+  const rows = ['∅', ...X], cols = ['∅', ...Y], init = mk(rows, cols);
+  const L = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0)), St = [], base = [];
+  for (let i = 0; i <= m; i++) base.push([i, 0, 0]);
+  for (let j = 1; j <= n; j++) base.push([0, j, 0]);
+  St.push({ set: base, cur: base.map(([a, b]) => [a, b]), dep: [], ask: null, t: 'Cazuri de bază: dacă unul dintre prefixe e gol, LCS are lungimea 0.' });
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    let t, dep;
+    if (X[i - 1] === Y[j - 1]) { L[i][j] = L[i - 1][j - 1] + 1; dep = [[i - 1, j - 1]]; t = `'${X[i - 1]}' = '${Y[j - 1]}': caracterele coincid → L[${i}][${j}] = L[${i - 1}][${j - 1}] + 1 = ${L[i][j]} (pe diagonală).`; }
+    else { L[i][j] = Math.max(L[i - 1][j], L[i][j - 1]); dep = [[i - 1, j], [i, j - 1]]; t = `'${X[i - 1]}' ≠ '${Y[j - 1]}' → L[${i}][${j}] = max(sus = ${L[i - 1][j]}, stânga = ${L[i][j - 1]}) = ${L[i][j]}.`; }
+    St.push({ set: [[i, j, L[i][j]]], cur: [[i, j]], dep, ask: [i, j], t });
+  }
+  const path = []; let r = '', i = m, j = n;
+  while (i > 0 && j > 0) { path.push([i, j]); if (X[i - 1] === Y[j - 1]) { r = X[i - 1] + r; i--; j--; } else if (L[i - 1][j] >= L[i][j - 1]) i--; else j--; }
+  path.push([i, j]);
+  St.push({ set: [], cur: [], dep: [], path, ask: null, t: `LCS("${X}", "${Y}") = "${r}", lungime ${L[m][n]}. Reconstrucția pornește din colțul dreapta-jos: pe diagonală când literele coincid, altfel spre vecinul mai mare.` });
+  return { name: 'LCS', rec: 'L[i][j] = L[i−1][j−1] + 1 dacă xᵢ = yⱼ, altfel max(L[i−1][j], L[i][j−1])', note: `X = ${X} pe linii, Y = ${Y} pe coloane`, rows, cols, init, S: St };
+}
+const seg = (a, b) => a === b ? `A${a}` : `A${a}…A${b}`;
+function chainFig(p, step, pend) {
+  const n = p.length - 1, iv = step && step.iv;
+  let h = '<div class="chainfig">';
+  for (let a = 1; a <= n; a++) {
+    const inI = iv && a >= iv[0] && a <= iv[1];
+    h += `<div class="mx${inI ? ' in' : ''}"><b>A${a}</b><span>${p[a - 1]}×${p[a]}</span></div>`;
+    if (iv && !pend && iv[2] === a && a < iv[1]) h += '<div class="cut" aria-hidden="true"></div>';
+  }
+  h += '</div>';
+  if (step && step.paren) h += `<div class="parenbig mono">${esc(step.paren)}</div>`;
+  else if (iv) h += `<div class="figcap">${pend ? `Produsul ${seg(iv[0], iv[1])}: după care matrice tai ultima înmulțire?` : `${seg(iv[0], iv[1])} = (${seg(iv[0], iv[2])}) · (${seg(iv[2] + 1, iv[1])}); ultima înmulțire costă ${p[iv[0] - 1]}·${p[iv[2]]}·${p[iv[1]]} = ${p[iv[0] - 1] * p[iv[2]] * p[iv[1]]}.`}</div>`;
+  else h += '<div class="figcap">Lanțul de matrice, cu dimensiunile fiecăreia.</div>';
+  return h;
+}
+function genChain(p) {
+  const n = p.length - 1;
+  const rows = Array.from({ length: n }, (_, i) => 'i = ' + (i + 1)), cols = Array.from({ length: n }, (_, j) => 'j=' + (j + 1)), init = mk(rows, cols);
+  const m = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0)), s = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0)), St = [];
+  St.push({ set: rows.map((_, i) => [i, i, 0]), cur: rows.map((_, i) => [i, i]), dep: [], ask: null, t: 'Cazuri de bază: o singură matrice nu cere nicio înmulțire, deci m[i][i] = 0.' });
+  for (let len = 2; len <= n; len++) for (let i = 1; i + len - 1 <= n; i++) {
+    const j = i + len - 1; let best = Infinity, bk = 0; const parts = [], dep = [];
+    for (let k = i; k < j; k++) {
+      const c = m[i][k] + m[k + 1][j] + p[i - 1] * p[k] * p[j];
+      parts.push(`k=${k}: ${m[i][k]} + ${m[k + 1][j]} + ${p[i - 1]}·${p[k]}·${p[j]} = ${c}`);
+      dep.push([i - 1, k - 1], [k, j - 1]);
+      if (c < best) { best = c; bk = k; }
+    }
+    m[i][j] = best; s[i][j] = bk;
+    St.push({ set: [[i - 1, j - 1, best, 'k=' + bk]], cur: [[i - 1, j - 1]], dep, ask: [i - 1, j - 1], iv: [i, j, bk],
+      t: `m[${i}][${j}] = min(${parts.join(';  ')}) = ${best}, tăietura după A${bk}.` });
+  }
+  const paren = (i, j) => i === j ? `A${i}` : '(' + paren(i, s[i][j]) + paren(s[i][j] + 1, j) + ')';
+  const path = [], walk = (i, j) => { path.push([i - 1, j - 1]); if (i < j) { walk(i, s[i][j]); walk(s[i][j] + 1, j); } }; walk(1, n);
+  let left = 0; for (let k = 1; k < n; k++) left += p[0] * p[k] * p[k + 1];
+  const P = paren(1, n);
+  St.push({ set: [], cur: [], dep: [], path, ask: null, paren: P, t: `Cost minim: m[1][${n}] = ${m[1][n]}. Refacem tăieturile din s[i][j], recursiv: ${P}. Înmulțirea de la stânga la dreapta ar costa ${left}.` });
+  return { name: 'Parantezare', rec: 'm[i][j] = min { m[i][k] + m[k+1][j] + p[i−1]·p[k]·p[j]  :  i ≤ k < j }', note: `p = (${p.join(', ')}): ` + Array.from({ length: n }, (_, a) => `A${a + 1} ${p[a]}×${p[a + 1]}`).join(', '),
+    rows, cols, init, ksub: true, na: (r, c) => c < r, S: St, fig: o => chainFig(p, o.step, o.pend) };
+}
+function polyFig(w, step, pend) {
+  const n = w.length, CX = 180, CY = 140, R = 96;
+  const V = Array.from({ length: n }, (_, i) => { const a = (-90 + 360 * i / n) * Math.PI / 180; return [CX + R * Math.cos(a), CY + R * Math.sin(a), a]; });
+  const pt = i => V[i][0].toFixed(1) + ',' + V[i][1].toFixed(1);
+  const ctr = (a, b, c) => [(V[a][0] + V[b][0] + V[c][0]) / 3, (V[a][1] + V[b][1] + V[c][1]) / 3];
+  let g = `<polygon points="${V.map((_, i) => pt(i)).join(' ')}" fill="#2a2119" stroke="#4d3d2f" stroke-width="1.5"/>`, cap = 'Poligonul convex; în fiecare vârf e valoarea lui.';
+  if (step && step.tris) {
+    step.tris.forEach(([a, b, c]) => { const [x, y] = ctr(a, b, c); g += `<polygon points="${pt(a)} ${pt(b)} ${pt(c)}" fill="rgba(126,212,146,.14)" stroke="#7ed492" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#7ed492">${w[a] * w[b] * w[c]}</text>`; });
+    cap = `Triangularizarea optimă: ${step.tris.map(([a, b, c]) => `(${a}, ${b}, ${c})`).join(', ')}, greutate totală ${step.tris.reduce((s, [a, b, c]) => s + w[a] * w[b] * w[c], 0)}.`;
+  } else if (step && step.poly) {
+    const [i, j] = step.poly, pts = []; for (let q = i; q <= j; q++) pts.push(pt(q));
+    g += `<polygon points="${pts.join(' ')}" fill="rgba(108,208,219,.12)" stroke="#6cd0db" stroke-width="1.5"/>`;
+    step.cands.forEach(k => { g += `<path d="M${pt(i)} L${pt(k)} L${pt(j)}" fill="none" stroke="#b09d8a" stroke-width="1" stroke-dasharray="4 4"/>`; });
+    if (!pend) { const k = step.k, [x, y] = ctr(i, k, j); g += `<polygon points="${pt(i)} ${pt(k)} ${pt(j)}" fill="rgba(255,177,61,.25)" stroke="#ffb13d" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#ffb13d">${w[i] * w[k] * w[j]}</text>`; }
+    g += `<line x1="${V[i][0].toFixed(1)}" y1="${V[i][1].toFixed(1)}" x2="${V[j][0].toFixed(1)}" y2="${V[j][1].toFixed(1)}" stroke="#ffb13d" stroke-width="3" stroke-linecap="round"/>`;
+    if (pend) cap = `Latura v${i}v${j}: care e al treilea vârf al triunghiului sprijinit pe ea?`;
+    else { const k = step.k, rest = []; if (k - i >= 2) rest.push(`v${i}…v${k}`); if (j - k >= 2) rest.push(`v${k}…v${j}`);
+      cap = `Triunghiul (v${i}, v${k}, v${j}) cântărește ${w[i]}·${w[k]}·${w[j]} = ${w[i] * w[k] * w[j]}. ` + (rest.length ? `Rămân de triangularizat ${rest.join(' și ')}.` : 'Nu mai rămâne nimic de împărțit.'); }
+  }
+  V.forEach(([x, y, a], i) => {
+    const lx = CX + (R + 32) * Math.cos(a), ly = CY + (R + 32) * Math.sin(a);
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="#18130f" stroke="#b09d8a" stroke-width="1.2"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#f3e8da">${w[i]}</text><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#806f60">v${i}</text>`;
+  });
+  return `<svg class="polyfig" viewBox="0 0 360 284" role="img" aria-label="Poligonul convex și triunghiurile alese">${g}</svg><div class="figcap">${esc(cap)}</div>`;
+}
+function genTri(w) {
+  const n = w.length - 1;
+  const rows = Array.from({ length: n }, (_, i) => 'i = ' + i), cols = Array.from({ length: n }, (_, j) => 'j=' + (j + 1)), init = mk(rows, cols);
+  const t = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0)), s = Array.from({ length: n + 1 }, () => Array(n + 1).fill(-1)), St = [];
+  St.push({ set: rows.map((_, i) => [i, i, 0]), cur: rows.map((_, i) => [i, i]), dep: [], ask: null, t: 'Cazuri de bază: t[i][i+1] = 0, pentru că o singură latură nu conține niciun triunghi.' });
+  for (let gap = 2; gap <= n; gap++) for (let i = 0; i + gap <= n; i++) {
+    const j = i + gap; let best = Infinity, bk = -1; const parts = [], dep = [], cands = [];
+    for (let k = i + 1; k < j; k++) {
+      const c = t[i][k] + t[k][j] + w[i] * w[k] * w[j];
+      parts.push(`k=${k}: ${t[i][k]} + ${t[k][j]} + ${w[i]}·${w[k]}·${w[j]} = ${c}`);
+      dep.push([i, k - 1], [k, j - 1]); cands.push(k);
+      if (c < best) { best = c; bk = k; }
+    }
+    t[i][j] = best; s[i][j] = bk;
+    St.push({ set: [[i, j - 1, best, 'k=' + bk]], cur: [[i, j - 1]], dep, ask: [i, j - 1], poly: [i, j], cands, k: bk,
+      t: `t[${i}][${j}] = min(${parts.join(';  ')}) = ${best}, triunghiul (v${i}, v${bk}, v${j}).` });
+  }
+  const path = [], tris = [], walk = (i, j) => { path.push([i, j - 1]); if (j - i >= 2) { const k = s[i][j]; tris.push([i, k, j]); walk(i, k); walk(k, j); } }; walk(0, n);
+  St.push({ set: [], cur: [], dep: [], path, tris, ask: null, t: `Greutate minimă: t[0][${n}] = ${t[0][n]}, aceeași valoare ca la parantezare. Triunghiurile se refac recursiv din s[i][j]: ${tris.map(([a, b, c]) => `(${a}, ${b}, ${c})`).join(', ')}.` });
+  return { name: 'Triangularizare', rec: 't[i][j] = min { t[i][k] + t[k][j] + w[i]·w[k]·w[j]  :  i < k < j }', note: `w = (${w.join(', ')}), valorile vârfurilor v0…v${n}`,
+    rows, cols, init, ksub: true, na: (r, c) => c < r, S: St, fig: o => polyFig(w, o.step, o.pend) };
+}
+function rndProb() {
+  const k = rnd(0, 4);
+  if (k === 4) return genChain(Array.from({ length: 5 }, () => rnd(1, 6)));
+  if (k === 0) { const a = Array.from({ length: 6 }, () => rnd(-6, 8)); if (!a.some(x => x < 0)) a[rnd(1, 5)] = -rnd(1, 6); return genKadane(a); }
+  if (k === 1) { const w = [0], v = [0]; for (let i = 0; i < 3; i++) { w.push(rnd(1, 4)); v.push(rnd(2, 12)); } return genKnap(6, w, v); }
+  if (k === 2) return genDrum(Array.from({ length: 3 }, () => Array.from({ length: 4 }, () => rnd(1, 9))));
+  const s = n => Array.from({ length: n }, () => 'ABCD'[rnd(0, 3)]).join('');
+  return genLCS(s(5), s(4));
+}
+const stateAt = (P, K) => { const g = P.init.map(r => r.slice()); g.s = P.init.map(r => r.map(() => '')); for (let s = 0; s < K; s++) P.S[s].set.forEach(([r, c, v, t]) => { g[r][c] = v; if (t) g.s[r][c] = t; }); return g; };
+const valOf = st => st.set.find(x => x[0] === st.ask[0] && x[1] === st.ask[1])[2];
+
+function gridHTML(P, g, o = {}) {
+  const has = (a, r, c) => !!a && a.some(x => x[0] === r && x[1] === c);
+  const sub = (!!P.sub || !!P.ksub) && !o.compact;
+  let h = `<div class="dpg${sub ? ' sub' : ''}${o.compact ? ' compact' : ''}" style="grid-template-columns:max-content repeat(${P.cols.length},minmax(${o.compact ? 28 : 36}px,${o.compact ? 52 : 60}px))"><div></div>`;
+  h += P.cols.map(c => `<div class="h">${esc(c)}</div>`).join('');
+  P.rows.forEach((rl, r) => {
+    h += o.compact && P.short ? `<div class="rl">${esc(P.short[r])}</div>` : P.short ? `<div class="rl"><span class="lf">${esc(rl)}</span><span class="ls">${esc(P.short[r])}</span></div>` : `<div class="rl">${esc(rl)}</div>`;
+    P.cols.forEach((_, c) => {
+      if (P.na && P.na(r, c)) { h += '<div class="c na"></div>'; return; }
+      const v = g[r][c], q = has(o.q, r, c); let cl = 'c';
+      if (has(o.path, r, c)) cl += ' path'; else if (has(o.cur, r, c)) cl += ' cur'; else if (has(o.dep, r, c)) cl += ' dep';
+      if (v === null && !q) cl += ' e';
+      h += `<div class="${cl}">${sub ? `<small>${esc(P.sub ? P.sub[r][c] : (g.s && g.s[r][c]) || '')}</small>` : ''}<span>${q ? '?' : v === null ? '·' : fm(v)}</span></div>`;
+    });
+  });
+  return h + '</div>';
+}
+const LEGEND = '<div class="legend"><span><i class="lg-cur"></i>celula calculată acum</span><span><i class="lg-dep"></i>subproblemele folosite</span><span><i class="lg-path"></i>soluția (reconstrucție)</span></div>';
+
+// ---------- stepper ----------
+function stepper(host, P, o = {}) {
+  let K = 0, timer = null, chal = false, pend = false, ok = 0, tot = 0, pre = '', fired = false;
+  const uid = 'g' + Math.random().toString(36).slice(2, 7);
+  host.innerHTML = `<div class="viz"><div class="rec mono">${esc(P.rec)}</div><div class="note">${esc(P.note)}</div>${P.fig ? '<div class="fig"></div>' : ''}<div class="gb"></div><p class="msg" aria-live="polite"></p>
+    <form class="guess" hidden><label for="${uid}">Valoarea celulei „?”</label><input id="${uid}" type="text" inputmode="numeric" autocomplete="off"><button class="btn primary small" type="submit">Verifică</button><span class="err"></span></form></div>
+    <div class="vctrl"><button class="iconbtn" type="button" data-a="reset" aria-label="De la început">${IC.reset}</button><button class="iconbtn" type="button" data-a="prev" aria-label="Pasul anterior">${IC.prev}</button><button class="btn small primary" type="button" data-a="next">Pasul următor ${IC.next}</button><button class="btn small" type="button" data-a="play">${IC.play} Rulează</button><label class="tog"><input type="checkbox" data-a="chal"> Provocare: ghicește valoarea</label><span class="hud"></span></div>${LEGEND}`;
+  const figEl = $('.fig', host), gb = $('.gb', host), msg = $('.msg', host), form = $('.guess', host), inp = $('input[type=text]', host), err = $('.err', host), hud = $('.hud', host), bPlay = $('[data-a=play]', host), bNext = $('[data-a=next]', host);
+  const len = P.S.length;
+  function draw() {
+    const st = K > 0 ? P.S[K - 1] : null, nx = P.S[K];
+    const g = stateAt(P, K);
+    gb.innerHTML = pend ? gridHTML(P, g, { cur: [nx.ask], dep: nx.qdep || nx.dep, q: [nx.ask] }) : gridHTML(P, g, st ? { cur: st.cur, dep: st.dep, path: st.path } : {});
+    if (figEl) figEl.innerHTML = P.fig(pend ? { step: nx, pend: true } : { step: st });
+    if (pend) msg.innerHTML = 'Ce valoare are celula cu „?”? Calculeaz-o din celulele turcoaz, cu recurența de mai sus.';
+    else msg.innerHTML = (pre ? pre + ' ' : '') + esc(st ? st.t : 'Apasă „Pasul următor” și urmărește cum se completează tabelul, celulă cu celulă.');
+    form.hidden = !pend;
+    bNext.innerHTML = pend ? 'Arată răspunsul' : `Pasul următor ${IC.next}`;
+    hud.textContent = `pasul ${K} / ${len}` + (tot ? ` · ghicite ${ok}/${tot}` : '');
+    if (K >= len && !fired) { fired = true; o.onDone && o.onDone(); }
+  }
+  function stopPlay() { if (timer) { clearInterval(timer); timer = null; } bPlay.innerHTML = `${IC.play} Rulează`; }
+  function next() {
+    pre = '';
+    if (pend) { const v = valOf(P.S[K]); pend = false; tot++; K++; pre = `<b class="warnc">Răspuns: ${fm(v)}.</b>`; draw(); return; }
+    if (K >= len) { stopPlay(); return; }
+    if (chal && P.S[K].ask) { pend = true; stopPlay(); draw(); inp.value = ''; err.textContent = ''; inp.focus({ preventScroll: true }); return; }
+    K++; draw();
+  }
+  function prev() { pre = ''; if (pend) { pend = false; draw(); return; } if (K > 0) { K--; draw(); } }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'next') { stopPlay(); next(); }
+    else if (a === 'prev') { stopPlay(); prev(); }
+    else if (a === 'reset') { stopPlay(); pend = false; pre = ''; K = 0; draw(); }
+    else if (a === 'play') {
+      if (timer) { stopPlay(); return; }
+      if (pend) return;
+      if (K >= len) { K = 0; pre = ''; draw(); }
+      timer = setInterval(() => { if (K >= len || pend) { stopPlay(); return; } next(); }, 1000);
+      bPlay.innerHTML = `${IC.pause} Pauză`;
+    }
+  });
+  $('[data-a=chal]', host).addEventListener('change', e => { chal = e.target.checked; if (!chal && pend) { pend = false; } draw(); });
+  inp.addEventListener('input', () => { err.textContent = ''; });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = parseNum(inp.value);
+    if (n === null) { err.textContent = 'Scrie un număr întreg.'; return; }
+    const v = valOf(P.S[K]); tot++;
+    if (n === v) { ok++; pre = '<b class="okc">Corect!</b>'; o.onGuess && o.onGuess(); }
+    else pre = `<b class="badc">Nu chiar: valoarea corectă e ${fm(v)}.</b>`;
+    pend = false; K++; draw();
+    if (K < len && chal) bNext.focus({ preventScroll: true });
+  });
+  draw();
+  return {
+    stop: stopPlay,
+    key: e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') { stopPlay(); next(); } else if (e.key === 'ArrowLeft') { stopPlay(); prev(); } }
+  };
+}
+
+// ---------- Fibonacci tree ----------
+function fibViewer(host, onMemo) {
+  let N = 5, M = false, K = 2; const FV = [0, 1, 1, 2, 3, 5, 8];
+  host.innerHTML = `<div class="viz"><div class="fibbar"><span class="lbl mono">n</span><div class="seg" data-g="n">${[3, 4, 5, 6].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div><div class="seg" data-g="m"><button type="button" data-m="0">Recursiv simplu</button><button type="button" data-m="1">Cu memoizare</button></div></div>
+    <svg class="tree" viewBox="0 0 680 320" role="img" aria-label="Arborele de apeluri recursive pentru F(n)"></svg>
+    <div class="stats3"></div>
+    <div class="strip"><div class="lbl mono">Bottom-up: dp[i] = F(i), completat de la stânga la dreapta</div><div class="sg"></div></div></div>
+    <div class="legend"><span><i class="lg-node"></i>apel calculat</span><span><i class="lg-sel"></i>subproblema selectată (apasă pe un nod)</span><span><i class="lg-memo"></i>valoare luată din memo</span></div>`;
+  const svg = $('.tree', host), stats = $('.stats3', host), sg = $('.sg', host);
+  function build() {
+    const seen = new Set(); let calls = 0, comp = 0;
+    const rec = (n, d) => { calls++; const nd = { n, d, ch: [], hit: false }; if (M && seen.has(n)) { nd.hit = true; return nd; } seen.add(n); comp++; if (n >= 2) nd.ch = [rec(n - 1, d + 1), rec(n - 2, d + 1)]; return nd; };
+    return { root: rec(N, 0), calls, comp };
+  }
+  function draw() {
+    const { root, calls, comp } = build(); let leaves = 0, maxd = 0; const all = [];
+    const lay = nd => { all.push(nd); maxd = Math.max(maxd, nd.d); if (!nd.ch.length) nd.li = leaves++; else nd.ch.forEach(lay); }; lay(root);
+    const sp = 640 / leaves;
+    const px = nd => { nd.y = 28 + nd.d * 56; if (!nd.ch.length) nd.x = 20 + (nd.li + .5) * sp; else { nd.ch.forEach(px); nd.x = (nd.ch[0].x + nd.ch[1].x) / 2; } }; px(root);
+    let e = '', c = '';
+    all.forEach(nd => {
+      nd.ch.forEach(ch => { e += `<line x1="${nd.x}" y1="${nd.y + 17}" x2="${ch.x}" y2="${ch.y - 17}" stroke="#4d3d2f" stroke-width="1.3"/>`; });
+      const s = nd.n === K && !nd.hit;
+      const f = nd.hit ? '#18130f' : s ? 'rgba(255,177,61,.22)' : '#2a2119', k = nd.hit ? '#6cd0db' : s ? '#ffb13d' : '#4d3d2f', t = nd.hit ? '#6cd0db' : s ? '#ffb13d' : '#f3e8da';
+      c += `<g data-n="${nd.n}"><circle cx="${nd.x}" cy="${nd.y}" r="17" fill="${f}" stroke="${k}" stroke-width="1.5"${nd.hit ? ' stroke-dasharray="4 3"' : ''}/><text x="${nd.x}" y="${nd.y}" text-anchor="middle" dominant-baseline="central" fill="${t}">F(${nd.n})</text></g>`;
+    });
+    svg.setAttribute('viewBox', `0 0 680 ${28 + maxd * 56 + 17 + 12}`);
+    svg.innerHTML = e + c;
+    const kc = all.filter(x => x.n === K && !x.hit).length;
+    stats.innerHTML = [['apeluri ale funcției', calls], ['calcule efective', comp], [`de câte ori se calculează F(${K})`, kc === 1 ? 'o dată' : kc + ' ori']].map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    const P = { rows: ['dp[i]'], cols: FV.slice(0, N + 1).map((_, i) => 'i=' + i) };
+    sg.innerHTML = gridHTML(P, [FV.slice(0, N + 1)], { cur: [[0, K]], dep: K >= 2 ? [[0, K - 1], [0, K - 2]] : [] });
+    host.querySelectorAll('[data-n]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', +b.dataset.n === N); });
+    host.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.m === M));
+  }
+  svg.addEventListener('click', e => { const g = e.target.closest('g[data-n]'); if (g) { K = +g.dataset.n; draw(); } });
+  host.querySelectorAll('button[data-n]').forEach(b => b.addEventListener('click', () => { N = +b.dataset.n; if (K > N) K = 2; draw(); }));
+  host.querySelectorAll('button[data-m]').forEach(b => b.addEventListener('click', () => { M = !!+b.dataset.m; if (M) onMemo(); draw(); }));
+  draw();
+}
+
+// ---------- code highlight ----------
+function hl(src) {
+  const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(#[a-z]+[^\n]*)|(\b\d+\b)|(\b(?:int|long|void|return|if|else|for|while|true|const|using|namespace|auto|break)\b)|(\b(?:std|vector|string|cout|max|min|reverse|main)\b)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const c = m[1] ? 'tk-c' : m[2] ? 'tk-s' : m[3] ? 'tk-a' : m[4] ? 'tk-n' : m[5] ? 'tk-k' : 'tk-t';
+    out += `<span class="${c}">${esc(m[0])}</span>`; last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+// ---------- lessons ----------
+const LES = {
+  fib: { t: 'Șirul lui Fibonacci', sec: '18.4.1' },
+  kadane: { t: 'Suma maximă pe subsecvență', sec: '18.4.2', gen: () => genKadane([3, -2, 5, -1]) },
+  rucsac: { t: 'Rucsacul 0–1', sec: '18.4.3', gen: () => genKnap(5, [0, 2, 3, 1], [0, 6, 10, 3]) },
+  drum: { t: 'Drum de cost minim', sec: '18.4.4', gen: () => genDrum([[1, 3, 5], [2, 1, 2], [4, 3, 1]]) },
+  lcs: { t: 'Cel mai lung subșir comun', sec: '18.4.5', gen: () => genLCS('COART', 'CAR') },
+  paranteze: { t: 'Parantezarea optimă', gen: () => genChain([8, 3, 6, 2, 9, 4]) },
+  triang: { t: 'Triangularizarea optimă', gen: () => genTri([8, 3, 6, 2, 9, 4]) }
+};
+function complete(id) { if (!S.done[id]) { S.done[id] = 1; save(); rail(); toast('+20 XP · lecție terminată'); } }
+function viewLesson(v, id) {
+  const L = LES[id], i = ORDER.indexOf(id), pv = ORDER[i - 1], nx = ORDER[i + 1];
+  v.innerHTML = `<div class="ide-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>${esc(L.t)}</h1><span class="chip">lecția ${i + 1} din ${ORDER.length}</span>${L.sec ? `<span class="chip src">curs, secțiunea ${L.sec}</span>` : '<span class="chip">lecție suplimentară</span>'}</div>
+    <div class="ide"><div class="col">
+      <section class="panel"><header><h2>Explicație</h2></header><div class="statement" id="stm"></div></section>
+      <section class="panel"><header><h2>${L.sec ? 'Cod C++ din curs' : 'Cod C++'}</h2><span class="spacer"></span><button class="btn small" type="button" id="cp">${IC.copy} Copiază</button></header><pre class="code" id="cd"></pre></section>
+    </div><div class="col">
+      <section class="panel"><header><h2>Vizualizare</h2><span class="spacer"></span><span class="mono lbl kh">săgețile ← → navighează pașii</span></header><div id="vz"></div></section>
+      <div class="cta">${pv ? `<a class="btn ghost" href="#l-${pv}">← ${esc(LES[pv].t)}</a>` : ''}${nx ? `<a class="btn primary" href="#l-${nx}">${esc(LES[nx].t)} →</a>` : '<a class="btn primary" href="#g-celula">Treci la joc: ghicește celula →</a>'}</div>
+    </div></div>`;
+  $('#stm', v).append($('#t-' + id).content.cloneNode(true));
+  const code = $('#code-' + id).textContent.trim();
+  const cd = $('#cd', v); cd.innerHTML = hl(code);
+  $('#cp', v).addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); toast('Cod copiat'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(cd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Codul e selectat: apasă Ctrl+C'); }
+  });
+  if (id === 'fib') { fibViewer($('#vz', v), () => complete('fib')); return; }
+  const sp = stepper($('#vz', v), L.gen(), { onDone: () => complete(id), onGuess: () => { S.guess = (S.guess || 0) + 1; save(); rail(); } });
+  document.addEventListener('keydown', sp.key);
+  cleanups.push(() => { sp.stop(); document.removeEventListener('keydown', sp.key); });
+}
+
+// ---------- game: guess the cell ----------
+function viewCelula(v) {
+  v.innerHTML = `<div class="game"><div class="game-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>Ghicește celula</h1><div class="scorebox"><span>Runda <b class="num" id="gr">–</b></span><span>Puncte <b class="num" id="gs">0</b></span></div></div><div id="gb"></div></div>`;
+  const gb = $('#gb', v), gr = $('#gr', v), gs = $('#gs', v), N = 10; let r = 0, score = 0;
+  const intro = () => {
+    gb.innerHTML = `<div class="center-card"><h2>10 runde, instanțe noi de fiecare dată</h2><p>Primești un tabel de programare dinamică completat până la o anumită celulă: un șir pentru Kadane, un rucsac, o matrice de costuri, două șiruri pentru LCS sau un lanț de matrice de parantezat. Calculezi valoarea celulei marcate cu „?” din celulele turcoaz.</p><p>10 puncte din prima încercare, 5 din a doua.${S.games.celula ? ` Recordul tău: ${S.games.celula}.` : ''}</p><button class="btn primary" type="button" id="go">Începe</button></div>`;
+    $('#go', gb).addEventListener('click', begin);
+  };
+  const begin = () => { r = 0; score = 0; gs.textContent = '0'; round(); };
+  const round = () => {
+    gr.textContent = `${r + 1}/${N}`;
+    const P = rndProb(), idx = P.S.map((s, i) => s.ask ? i : -1).filter(i => i >= 0), k = idx[rnd(0, idx.length - 1)], st = P.S[k], ans = valOf(st);
+    let tries = 0, over = false;
+    gb.innerHTML = `<div class="meta mono">Runda ${r + 1}/${N} · ${esc(P.name)}</div><section class="panel"><div class="viz"><div class="rec mono">${esc(P.rec)}</div><div class="note">${esc(P.note)}</div><div id="gg">${gridHTML(P, stateAt(P, k), { cur: [st.ask], dep: st.qdep || st.dep, q: [st.ask] })}</div>
+      <form class="guess" id="gf"><label for="gi">Valoarea celulei „?”</label><input id="gi" type="text" inputmode="numeric" autocomplete="off"><button class="btn primary small" type="submit">Verifică</button><span class="err" id="ge"></span><span class="tries mono" id="gt">2 încercări</span></form><div id="ga"></div></div>${LEGEND}</section>`;
+    const inp = $('#gi', gb); inp.focus({ preventScroll: true });
+    inp.addEventListener('input', () => { $('#ge', gb).textContent = ''; });
+    const finishR = good => {
+      over = true; gs.textContent = score;
+      $('#gg', gb).innerHTML = gridHTML(P, stateAt(P, k + 1), { cur: st.cur, dep: st.dep });
+      $('#gf', gb).hidden = true;
+      $('#ga', gb).innerHTML = `<div class="explain"><b class="${good ? 'okc' : 'badc'}">${good ? 'Corect.' : 'Nu chiar: valoarea era ' + fm(ans) + '.'}</b> ${esc(st.t)}</div><div class="cta" style="margin-bottom:12px"><button class="btn primary" type="button" id="gn">${r + 1 < N ? 'Runda următoare →' : 'Vezi rezultatul →'}</button></div>`;
+      const nb = $('#gn', gb); nb.focus({ preventScroll: true });
+      nb.addEventListener('click', () => { r++; if (r < N) round(); else finish(); });
+    };
+    $('#gf', gb).addEventListener('submit', e => {
+      e.preventDefault(); if (over) return;
+      const n = parseNum(inp.value);
+      if (n === null) { $('#ge', gb).textContent = 'Scrie un număr întreg.'; return; }
+      if (n === ans) { score += tries === 0 ? 10 : 5; finishR(true); }
+      else { tries++; if (tries >= 2) finishR(false); else { $('#gt', gb).textContent = '1 încercare rămasă'; $('#ge', gb).textContent = `${fm(n)} nu e corect. Mai încearcă o dată.`; inp.select(); } }
+    });
+  };
+  const finish = () => {
+    gr.textContent = '–'; const prev = S.games.celula || 0, rec = score > prev;
+    if (rec) { S.games.celula = score; save(); rail(); }
+    gb.innerHTML = `<div class="center-card"><h2>${score} / ${N * 10} puncte</h2><p>${rec ? `Record nou: +${score - prev} XP.` : `Recordul tău rămâne ${prev}.`}</p><div class="cta"><button class="btn primary" type="button" id="again">Joacă din nou</button><a class="btn" href="#progres">Vezi progresul</a></div></div>`;
+    $('#again', gb).addEventListener('click', begin);
+  };
+  intro();
+}
+
+// ---------- game: match recurrences ----------
+const MATCH = [
+  { t: 'Problema și recurența ei', p: 'Alege o problemă din stânga, apoi recurența ei din dreapta.', pairs: [
+    ['Fibonacci', 'dp[i] = dp[i−1] + dp[i−2]'],
+    ['Kadane', 'dp[i] = max(a[i], a[i] + dp[i−1])'],
+    ['Rucsac 0–1', 'dp[i][c] = max(dp[i−1][c], dp[i−1][c−wᵢ] + vᵢ)'],
+    ['Drum minim', 'dp[i][j] = cost[i][j] + min(dp[i−1][j], dp[i][j−1])'],
+    ['LCS', 'L[i][j] = L[i−1][j−1] + 1 dacă xᵢ = yⱼ, altfel max(L[i−1][j], L[i][j−1])'],
+    ['Parantezare', 'm[i][j] = min peste k de m[i][k] + m[k+1][j] + p[i−1]·p[k]·p[j]'],
+    ['Triangularizare', 't[i][j] = min peste k de t[i][k] + t[k][j] + w[i]·w[k]·w[j]']] },
+  { t: 'Noțiuni', p: 'Potrivește fiecare noțiune cu descrierea ei.', pairs: [
+    ['Memoizare', 'Top-down: păstrezi recursia și salvezi fiecare rezultat la primul calcul'],
+    ['Tabulare', 'Bottom-up: completezi tabelul pornind de la cazurile de bază'],
+    ['Subprobleme suprapuse', 'Aceleași subprobleme apar de mai multe ori în descompunerea recursivă'],
+    ['Substructură optimă', 'Soluția optimă se compune din soluțiile optime ale subproblemelor'],
+    ['Reconstrucție', 'Refaci deciziile mergând înapoi prin tabel, de la răspuns spre start'],
+    ['PD pe intervale', 'Completezi tabelul pe diagonale, după lungimea intervalului']] }
+];
+function viewRecurente(v) {
+  v.innerHTML = `<div class="game"><div class="game-head"><a class="btn small ghost" href="#">${IC.back} Traseu</a><h1>Recurența potrivită</h1><div class="scorebox"><span>Puncte <b class="num" id="gs">0</b></span></div></div><div id="gb"></div></div>`;
+  const gb = $('#gb', v), gs = $('#gs', v); let ri = 0, total = 0;
+  const begin = () => { ri = 0; total = 0; gs.textContent = '0'; round(); };
+  const round = () => {
+    const R = MATCH[ri]; let mis = 0, sel = null, matched = 0;
+    gb.innerHTML = `<div class="meta mono">Runda ${ri + 1}/${MATCH.length} · <span id="mis">0 greșeli</span> · 15 puncte, minus 3 pentru fiecare greșeală</div><h2 class="gt">${esc(R.t)}</h2><p class="muted" style="margin:0">${esc(R.p)}</p><div class="match"><div class="colm" id="cl"></div><div class="colm" id="cr"></div></div><div id="after"></div>`;
+    const cl = $('#cl', gb), cr = $('#cr', gb);
+    cl.innerHTML = shuffle(R.pairs.map((p, i) => [p[0], i])).map(([t, i]) => `<button class="chipbtn" type="button" data-i="${i}">${esc(t)}</button>`).join('');
+    cr.innerHTML = shuffle(R.pairs.map((p, i) => [p[1], i])).map(([t, i]) => `<button class="chipbtn" type="button" data-i="${i}">${esc(t)}</button>`).join('');
+    cl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.classList.contains('done')) return; cl.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; });
+    cr.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.classList.contains('done')) return;
+      if (!sel) { toast('Alege întâi un element din stânga'); return; }
+      if (b.dataset.i === sel.dataset.i) { b.classList.add('done'); sel.classList.remove('sel'); sel.classList.add('done'); sel = null; matched++; if (matched === R.pairs.length) done(); }
+      else { mis++; $('#mis', gb).textContent = `${mis} ${mis === 1 ? 'greșeală' : 'greșeli'}`; b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss'); }
+    });
+    const done = () => {
+      const pts = Math.max(3, 15 - 3 * mis); total += pts; gs.textContent = total;
+      $('#after', gb).innerHTML = `<div class="cta" style="margin-top:14px"><span class="xpgain">+${pts}</span><button class="btn primary" type="button" id="nx">${ri + 1 < MATCH.length ? 'Runda următoare →' : 'Vezi rezultatul →'}</button></div>`;
+      $('#nx', gb).addEventListener('click', () => { ri++; if (ri < MATCH.length) round(); else finish(); });
+    };
+  };
+  const finish = () => {
+    const prev = S.games.recurente || 0, rec = total > prev;
+    if (rec) { S.games.recurente = total; save(); rail(); }
+    gb.innerHTML = `<div class="center-card"><h2>${total} / ${MATCH.length * 15} puncte</h2><p>${rec ? `Record nou: +${total - prev} XP.` : `Recordul tău rămâne ${prev}.`}</p><div class="cta"><button class="btn primary" type="button" id="again">Joacă din nou</button><a class="btn" href="#progres">Vezi progresul</a></div></div>`;
+    $('#again', gb).addEventListener('click', begin);
+  };
+  begin();
+}
+
+// ---------- progress ----------
+function viewProgres(v) {
+  const x = xpOf(), l = lvlOf(x), nx = LEVELS[l + 1], cu = LEVELS[l], pct = nx ? Math.round(100 * (x - cu) / (nx - cu)) : 100;
+  const rows = ORDER.map(id => `<tr><td data-l="Activitate"><a href="#l-${id}">${esc(LES[id].t)}</a></td><td data-l="Tip">lecție</td><td data-l="Stare">${S.done[id] ? '<span class="okc">terminată</span>' : '—'}</td><td class="r" data-l="XP">${S.done[id] ? 20 : 0}</td></tr>`)
+    .concat(GAMES.map(g => `<tr><td data-l="Activitate"><a href="#g-${g.id}">${g.t}</a></td><td data-l="Tip">joc</td><td data-l="Stare">${S.games[g.id] ? `record ${S.games[g.id]} / ${g.max}` : '—'}</td><td class="r" data-l="XP">${S.games[g.id] || 0}</td></tr>`))
+    .concat([`<tr><td data-l="Activitate">Celule ghicite în lecții</td><td data-l="Tip">provocare</td><td data-l="Stare">${S.guess || 0}</td><td class="r" data-l="XP">${Math.min(S.guess || 0, 60)}</td></tr>`]).join('');
+  v.innerHTML = `<div class="profile"><div class="lvlbig">${l + 1}</div><div><h1 style="font-size:24px">Nivel ${l + 1}: ${TITLES[l]}</h1><div class="bigbar"><i style="width:${pct}%"></i></div><div class="num muted" style="font-size:13.5px">${nx ? `${x} XP · încă ${nx - x} XP până la nivelul ${l + 2}` : `${x} XP · nivel maxim`}</div></div></div>
+    <div class="tablewrap"><table class="prog stack"><thead><tr><th>Activitate</th><th>Tip</th><th>Stare</th><th style="text-align:right">XP</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:14px">XP-ul se adună așa: 20 pentru fiecare lecție terminată (tabelul parcurs până la ultimul pas; la Fibonacci, modul cu memoizare), recordul din fiecare joc și 1 XP pentru fiecare celulă ghicită în modul provocare, până la 60.</p>
+    <div class="cta"><button class="btn small ghost" type="button" id="rs">Șterge progresul</button><span id="rc" hidden style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="warnc">Ștergi tot progresul din acest browser?</span><button class="btn small" type="button" id="ry">Șterge</button><button class="btn small ghost" type="button" id="rn">Renunță</button></span></div>`;
+  $('#rs', v).addEventListener('click', () => { $('#rs', v).hidden = true; $('#rc', v).hidden = false; });
+  $('#rn', v).addEventListener('click', () => { $('#rs', v).hidden = false; $('#rc', v).hidden = true; });
+  $('#ry', v).addEventListener('click', () => { S = { done: {}, games: {}, guess: 0 }; save(); rail(); viewProgres(v); toast('Progres șters'); });
+}
+
+// ---------- hero demo ----------
+const DEMO_CODE = ['for (i = 1; i <= n; ++i)', '  for (c = 0; c <= W; ++c) {', '    dp[i][c] = dp[i-1][c];', '    if (w[i] <= c)', '      dp[i][c] = max(dp[i][c],', '          dp[i-1][c-w[i]] + v[i]);', '  }'];
+const demoP = genKnap(5, [0, 2, 3, 1], [0, 6, 10, 3]);
+const DW = [0, 2, 3, 1];
+let demoK = 0, demoT = null;
+function demoDraw() {
+  const len = demoP.S.length, K = Math.min(demoK, len), st = K > 0 ? demoP.S[K - 1] : null;
+  $('#dg').innerHTML = gridHTML(demoP, stateAt(demoP, K), st ? { cur: st.cur, dep: st.dep, path: st.path, compact: true } : { compact: true });
+  let on = [];
+  if (st && st.ask) { on = [2]; if (DW[st.ask[0]] <= st.ask[1]) on = [2, 3, 4, 5]; }
+  $('#dc').innerHTML = DEMO_CODE.map((l, i) => `<span class="${on.includes(i) ? 'on' : ''}">${esc(l)}</span>`).join('');
+  $('#dh').innerHTML = !st ? '<span>tabelul pornește gol</span>' : st.path ? '<span>valoare maximă <b>16</b></span><span>obiectele <b>1 și 2</b></span>' : st.ask ? `<span>i = <b>${st.ask[0]}</b></span><span>c = <b>${st.ask[1]}</b></span><span>dp = <b>${valOf(st)}</b></span>` : '<span>linia i = 0 → <b>0</b></span>';
+}
+function startDemo() {
+  stopDemo();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { demoK = demoP.S.length; demoDraw(); return; }
+  demoDraw();
+  demoT = setInterval(() => { demoK = (demoK + 1) % (demoP.S.length + 3); demoDraw(); }, 850);
+}
+function stopDemo() { if (demoT) { clearInterval(demoT); demoT = null; } }
+
+// ---------- routing ----------
+let cleanups = [];
+function route() {
+  cleanups.forEach(f => f()); cleanups = [];
+  const h = location.hash.slice(1), home = $('#v-home'), view = $('#v-view');
+  let nav = 'traseu';
+  if (!h) { home.hidden = false; view.hidden = true; view.innerHTML = ''; startDemo(); }
+  else {
+    stopDemo(); home.hidden = true; view.hidden = false; view.innerHTML = '';
+    if (h.startsWith('l-') && LES[h.slice(2)]) viewLesson(view, h.slice(2));
+    else if (h === 'g-celula') { nav = 'celula'; viewCelula(view); }
+    else if (h === 'g-recurente') { nav = 'recurente'; viewRecurente(view); }
+    else if (h === 'progres') { nav = 'progres'; viewProgres(view); }
+    else { home.hidden = false; view.hidden = true; startDemo(); }
+  }
+  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+rail();
+route();
+}
+</script>
+</body>
+</html>
